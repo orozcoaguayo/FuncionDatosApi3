@@ -1,0 +1,6 @@
+@FuncionDatosApi3_HostAddress = http://localhost:5056
+
+GET {{FuncionDatosApi3_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
