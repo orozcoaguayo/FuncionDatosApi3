@@ -1,0 +1,970 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Datos - Gestión de Información</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+
+    <!-- jQuery para DataTables -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #2a2a2a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #f1f5f9;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            color: #d4af37;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* TARJETAS DE INFORMACIÓN */
+        .cards-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #3a3a3a 0%, #2a2a2a 100%);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid #4a4a4a;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px rgba(0, 188, 212, 0.2);
+            border-color: #00bcd4;
+        }
+
+        .card-label {
+            font-size: 0.9rem;
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .card-icon {
+            display: inline-block;
+            font-size: 2rem;
+            margin-right: 10px;
+        }
+
+        /* CONTROLES */
+        .controls-section {
+            background: #3a3a3a;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #4a4a4a;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: #d4af37;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        select, input {
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #4a4a4a;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select:hover, input:hover {
+            border-color: #00bcd4;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #00bcd4;
+            box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.1);
+        }
+
+        /* BOTONES */
+        .buttons-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #00bcd4;
+            color: #2a2a2a;
+        }
+
+        .btn-primary:hover {
+            background: #00acc1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.4);
+        }
+
+        .btn-secondary {
+            background: #b8860b;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #a67c0c;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary.active {
+            background: #00bcd4;
+            color: #2a2a2a;
+        }
+
+        .btn-danger {
+            background: #d4af37;
+            color: #2a2a2a;
+        }
+
+        .btn-danger:hover {
+            background: #c9a227;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #b85e04;
+            transform: translateY(-2px);
+        }
+
+        /* VISTA TABS */
+        .view-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4a4a4a;
+        }
+
+        .view-tab {
+            padding: 12px 24px;
+            background: #3a3a3a;
+            color: #b8860b;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .view-tab:hover {
+            background: #4a4a4a;
+        }
+
+        .view-tab.active {
+            background: #00bcd4;
+            color: #2a2a2a;
+        }
+
+        /* VISTA DE CONTENIDO */
+        .content-section {
+            background: #3a3a3a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #4a4a4a;
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* TABLA */
+        #tablaContainer {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #2a2a2a;
+        }
+
+        thead {
+            background: #3a3a3a;
+            border-bottom: 2px solid #d4af37;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #d4af37;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #4a4a4a;
+            color: #e2e8f0;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #3a3a3a;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #2a2a2a;
+        }
+
+        tbody tr:nth-child(odd) {
+            background: #323232;
+        }
+
+        tbody tr.highlight {
+            background: #00bcd4;
+            color: #2a2a2a;
+        }
+
+        tbody tr.highlight td {
+            color: #2a2a2a;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-csv {
+            background: #ef4444;
+            color: white;
+        }
+
+        .badge-json {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .badge-xml {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .badge-txt {
+            background: #6366f1;
+            color: white;
+        }
+
+        .badge-sqlite {
+            background: #00bcd4;
+            color: white;
+        }
+
+        .badge-sql {
+            background: #00bcd4;
+            color: white;
+        }
+
+        /* GRÁFICA */
+        #graficaContainer {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #3a3a3a;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #4a4a4a;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #4a4a4a;
+        }
+
+        .modal-header h2 {
+            color: #00bcd4;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: #b8860b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #a67c0c;
+        }
+
+        .json-textarea {
+            width: 100%;
+            height: 400px;
+            background: #2a2a2a;
+            color: #e2e8f0;
+            border: 1px solid #4a4a4a;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: none;
+        }
+
+        /* MENSAJE DE SIN DATOS */
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #b8860b;
+        }
+
+        .no-data-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #b8860b;
+        }
+
+        .spinner {
+            border: 3px solid #4a4a4a;
+            border-radius: 50%;
+            border-top: 3px solid #00bcd4;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .cards-section {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-row {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons-row {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        /* DataTables Customización */
+        .dataTables_wrapper {
+            color: #e2e8f0;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: #d4af37;
+            border: 1px solid #4a4a4a;
+            background: #2a2a2a;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #3a3a3a;
+            border-color: #00bcd4;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #00bcd4;
+            color: #2a2a2a;
+            border-color: #00bcd4;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            background: #2a2a2a;
+            color: #e2e8f0;
+            border: 1px solid #4a4a4a;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            background: #2a2a2a;
+            color: #e2e8f0;
+            border: 1px solid #4a4a4a;
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+
+        .dataTables_wrapper .dataTables_info {
+            color: #d4af37;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ENCABEZADO -->
+        <h1>📊 Dashboard de Datos</h1>
+        <p class="subtitle">Gestión profesional de información con filtros avanzados</p>
+
+        <!-- TARJETAS DE INFORMACIÓN -->
+        <div class="cards-section">
+            <div class="card">
+                <div class="card-label">📦 Total de Registros</div>
+                <div class="card-value" id="total">0</div>
+            </div>
+            <div class="card">
+                <div class="card-label">🏷️ Categorías Únicas</div>
+                <div class="card-value" id="categorias">0</div>
+            </div>
+            <div class="card">
+                <div class="card-label">✅ Registros Filtrados</div>
+                <div class="card-value" id="filtrados">0</div>
+            </div>
+        </div>
+
+        <!-- CONTROLES Y FILTROS -->
+        <div class="controls-section">
+            <div class="controls-row">
+                <div class="filter-group">
+                    <label for="filtroCategoria">Filtrar por Categoría:</label>
+                    <select id="filtroCategoria" onchange="aplicarFiltros()">
+                        <option value="">-- Todas --</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filtroFuente">Filtrar por Fuente:</label>
+                    <select id="filtroFuente" onchange="aplicarFiltros()">
+                        <option value="">-- Todas --</option>
+                    </select>
+                </div>
+                <div class="buttons-row">
+                    <button class="btn-primary" onclick="aplicarFiltros()">🔍 Filtrar</button>
+                    <button class="btn-danger" onclick="limpiarFiltros()">🗑️ Limpiar</button>
+                </div>
+            </div>
+
+            <button class="btn-success" onclick="abrirModalJSON()" style="margin-top: 15px;">👁️ Ver API JSON</button>
+        </div>
+
+        <!-- TABS DE VISTA -->
+        <div class="view-tabs">
+            <button class="view-tab active" onclick="mostrarTabla()">📋 Tabla de datos</button>
+            <button class="view-tab" onclick="mostrarGrafica()">📊 Gráfica</button>
+        </div>
+
+        <!-- TABLA DE DATOS -->
+        <div class="content-section active" id="tablaSection">
+            <div id="tablaContainer">
+                <table id="tabla" class="display responsive nowrap">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="mensajeTabla" class="no-data" style="display: none;">
+                <div class="no-data-icon">📭</div>
+                <p>No hay datos para mostrar. Carga un archivo o ajusta los filtros.</p>
+            </div>
+        </div>
+
+        <!-- GRÁFICA -->
+        <div class="content-section" id="graficaSection">
+            <div id="graficaContainer">
+                <canvas id="grafica"></canvas>
+            </div>
+            <div id="mensajeGrafica" class="no-data" style="display: none;">
+                <div class="no-data-icon">📭</div>
+                <p>No hay datos válidos para generar la gráfica.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA VER JSON -->
+    <div class="modal" id="modalJSON">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Datos en Formato JSON</h2>
+                <button class="close-btn" onclick="cerrarModalJSON()">Cerrar</button>
+            </div>
+            <textarea class="json-textarea" id="jsonTextarea" readonly></textarea>
+        </div>
+    </div>
+
+    <script>
+        // VARIABLES GLOBALES
+        let datos = [];
+        let datosFiltrados = [];
+        let tablaDataTable = null;
+        let graficoActual = null;
+
+        // COLUMNAS ESPECIALES PARA BADGES
+        const columnasEspeciales = ['source', 'fuente', 'origen', 'Source', 'Fuente', 'Origen'];
+
+        // INICIALIZAR
+        async function cargarDatos() {
+            try {
+                const res = await fetch("https://localhost:7287/api/datos");
+                if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
+
+                datos = await res.json();
+                datosFiltrados = [...datos];
+
+                inicializarFiltros();
+                llenarTabla(datosFiltrados);
+                actualizarResumen(datosFiltrados);
+            } catch (error) {
+                console.error("Error cargando datos:", error);
+                mostrarMensajeError("No se pudieron cargar los datos. Verifica la URL de la API.");
+            }
+        }
+
+        // INICIALIZAR FILTROS
+        function inicializarFiltros() {
+            const selectCategoria = document.getElementById('filtroCategoria');
+            const selectFuente = document.getElementById('filtroFuente');
+
+            // Obtener categorías únicas
+            const categorias = [...new Set(datos.map(x => normalizarPropiedad(x, ['category', 'categoria', 'Category', 'Categoria'])).filter(x => x))];
+
+            // Obtener fuentes únicas
+            const fuentes = [...new Set(datos.map(x => normalizarPropiedad(x, columnasEspeciales)).filter(x => x))];
+
+            // Llenar select de categorías
+            selectCategoria.innerHTML = '<option value="">-- Todas --</option>';
+            categorias.forEach(cat => {
+                if (cat) selectCategoria.innerHTML += `<option value="${cat}">${cat}</option>`;
+            });
+
+            // Llenar select de fuentes
+            selectFuente.innerHTML = '<option value="">-- Todas --</option>';
+            fuentes.forEach(fuente => {
+                if (fuente) selectFuente.innerHTML += `<option value="${fuente}">${fuente}</option>`;
+            });
+        }
+
+        // NORMALIZAR PROPIEDADES (case-insensitive)
+        function normalizarPropiedad(obj, posiblesNombres) {
+            for (let nombre of posiblesNombres) {
+                if (obj[nombre] !== undefined) return obj[nombre];
+                // Buscar case-insensitive
+                const key = Object.keys(obj).find(k => k.toLowerCase() === nombre.toLowerCase());
+                if (key) return obj[key];
+            }
+            return null;
+        }
+
+        // LLENAR TABLA
+        function llenarTabla(data) {
+            const tabla = document.querySelector("#tabla");
+            const thead = tabla.querySelector("thead");
+            const tbody = tabla.querySelector("tbody");
+
+            thead.innerHTML = "";
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                document.getElementById('mensajeTabla').style.display = 'block';
+                document.getElementById('tablaContainer').style.display = 'none';
+                if (tablaDataTable) {
+                    tablaDataTable.destroy();
+                    tablaDataTable = null;
+                }
+                return;
+            }
+
+            document.getElementById('mensajeTabla').style.display = 'none';
+            document.getElementById('tablaContainer').style.display = 'block';
+
+            const columnas = Object.keys(data[0]);
+            let head = "<tr>";
+            columnas.forEach(c => head += `<th>${c}</th>`);
+            head += "</tr>";
+            thead.innerHTML = head;
+
+            data.forEach(item => {
+                let fila = "<tr>";
+                columnas.forEach(c => {
+                    let valor = item[c];
+                    // Aplicar badges a columnas de fuente
+                    if (columnasEspeciales.some(col => col.toLowerCase() === c.toLowerCase())) {
+                        fila += `<td>${crearBadge(valor)}</td>`;
+                    } else {
+                        fila += `<td>${valor}</td>`;
+                    }
+                });
+                fila += "</tr>";
+                tbody.innerHTML += fila;
+            });
+
+            // Inicializar DataTables si no existe, si existe actualizar
+            if (tablaDataTable) {
+                tablaDataTable.destroy();
+            }
+
+            tablaDataTable = $('#tabla').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                },
+                responsive: true,
+                pageLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                order: []
+            });
+        }
+
+        // CREAR BADGE PARA FUENTES
+        function crearBadge(texto) {
+            if (!texto) return '<span class="badge badge-sql">Desconocido</span>';
+
+            const tipo = texto.toString().toUpperCase();
+            let clase = 'badge-sql';
+
+            if (tipo.includes('CSV')) clase = 'badge-csv';
+            else if (tipo.includes('JSON')) clase = 'badge-json';
+            else if (tipo.includes('XML')) clase = 'badge-xml';
+            else if (tipo.includes('TXT')) clase = 'badge-txt';
+            else if (tipo.includes('SQLITE')) clase = 'badge-sqlite';
+            else clase = 'badge-sql';
+
+            return `<span class="badge ${clase}">${texto}</span>`;
+        }
+
+        // APLICAR FILTROS
+        function aplicarFiltros() {
+            const categoria = document.getElementById('filtroCategoria').value;
+            const fuente = document.getElementById('filtroFuente').value;
+
+            datosFiltrados = datos.filter(item => {
+                const itemCategoria = normalizarPropiedad(item, ['category', 'categoria', 'Category', 'Categoria']);
+                const itemFuente = normalizarPropiedad(item, columnasEspeciales);
+
+                let cumpleCategoria = true;
+                let cumpleFuente = true;
+
+                if (categoria) cumpleCategoria = itemCategoria === categoria;
+                if (fuente) cumpleFuente = itemFuente === fuente;
+
+                return cumpleCategoria && cumpleFuente;
+            });
+
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+
+            if (document.getElementById('graficaSection').classList.contains('active')) {
+                crearGrafica();
+            }
+        }
+
+        // LIMPIAR FILTROS
+        function limpiarFiltros() {
+            document.getElementById('filtroCategoria').value = '';
+            document.getElementById('filtroFuente').value = '';
+            datosFiltrados = [...datos];
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+
+            if (document.getElementById('graficaSection').classList.contains('active')) {
+                crearGrafica();
+            }
+        }
+
+        // ACTUALIZAR RESUMEN
+        function actualizarResumen(data) {
+            document.getElementById('total').innerText = datos.length;
+
+            const categorias = new Set(datos.map(x => normalizarPropiedad(x, ['category', 'categoria', 'Category', 'Categoria'])).filter(x => x));
+            document.getElementById('categorias').innerText = categorias.size;
+
+            document.getElementById('filtrados').innerText = data.length;
+        }
+
+        // MOSTRAR TABLA
+        function mostrarTabla() {
+            document.getElementById('tablaSection').classList.add('active');
+            document.getElementById('graficaSection').classList.remove('active');
+            document.querySelectorAll('.view-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // MOSTRAR GRÁFICA
+        function mostrarGrafica() {
+            document.getElementById('tablaSection').classList.remove('active');
+            document.getElementById('graficaSection').classList.add('active');
+            document.querySelectorAll('.view-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            crearGrafica();
+        }
+
+        // CREAR GRÁFICA
+        function crearGrafica() {
+            const canvas = document.getElementById('grafica');
+
+            if (datosFiltrados.length === 0) {
+                document.getElementById('mensajeGrafica').style.display = 'block';
+                if (graficoActual) {
+                    graficoActual.destroy();
+                    graficoActual = null;
+                }
+                return;
+            }
+
+            document.getElementById('mensajeGrafica').style.display = 'none';
+
+            // Detectar columnas
+            const primeraFila = datosFiltrados[0];
+            let columnaTexto = null;
+            let columnaNumero = null;
+
+            // Buscar columna de texto (eje X)
+            for (let key in primeraFila) {
+                if (typeof primeraFila[key] === 'string' && !columnasEspeciales.some(col => col.toLowerCase() === key.toLowerCase())) {
+                    columnaTexto = key;
+                    break;
+                }
+            }
+
+            // Buscar columna numérica (eje Y)
+            for (let key in primeraFila) {
+                if (typeof primeraFila[key] === 'number' || !isNaN(parseFloat(primeraFila[key]))) {
+                    columnaNumero = key;
+                    break;
+                }
+            }
+
+            if (!columnaTexto || !columnaNumero) {
+                document.getElementById('mensajeGrafica').style.display = 'block';
+                if (graficoActual) {
+                    graficoActual.destroy();
+                    graficoActual = null;
+                }
+                return;
+            }
+
+            // Limitar a 200 registros
+            const datosGrafica = datosFiltrados.slice(0, 200);
+
+            const labels = datosGrafica.map(x => x[columnaTexto]);
+            const valores = datosGrafica.map(x => parseFloat(x[columnaNumero]) || 0);
+
+            if (graficoActual) {
+                graficoActual.destroy();
+            }
+
+            graficoActual = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: columnaNumero,
+                        data: valores,
+                        backgroundColor: 'rgba(0, 188, 212, 0.7)',
+                        borderColor: '#00bcd4',
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e2e8f0',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#4a4a4a' },
+                            ticks: { color: '#d4af37' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#d4af37' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ABRIR MODAL JSON
+        function abrirModalJSON() {
+            document.getElementById('jsonTextarea').value = JSON.stringify(datosFiltrados, null, 2);
+            document.getElementById('modalJSON').classList.add('active');
+        }
+
+        // CERRAR MODAL JSON
+        function cerrarModalJSON() {
+            document.getElementById('modalJSON').classList.remove('active');
+        }
+
+        // CERRAR MODAL AL HACER CLICK FUERA
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalJSON');
+            if (event.target === modal) {
+                modal.classList.remove('active');
+            }
+        }
+
+        // MOSTRAR MENSAJE DE ERROR
+        function mostrarMensajeError(mensaje) {
+            alert(mensaje);
+        }
+
+        // CARGAR DATOS AL INICIAR
+        cargarDatos();
+    </script>
+
+</body>
+</html>
