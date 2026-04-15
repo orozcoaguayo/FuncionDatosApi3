@@ -1,0 +1,37 @@
+[
+  {
+    "ProductoNombre": "Laptop Dell",
+    "PrecioUSD": 1200,
+    "Stock": 15,
+    "Categoria": "Electrónica",
+    "Proveedor": "TechSupply Inc"
+  },
+  {
+    "ProductoNombre": "Mouse Logitech",
+    "PrecioUSD": 45,
+    "Stock": 120,
+    "Categoria": "Accesorios",
+    "Proveedor": "PeripheralWorld"
+  },
+  {
+    "ProductoNombre": "Teclado Mecánico",
+    "PrecioUSD": 150,
+    "Stock": 45,
+    "Categoria": "Accesorios",
+    "Proveedor": "PeripheralWorld"
+  },
+  {
+    "ProductoNombre": "Monitor 4K",
+    "PrecioUSD": 600,
+    "Stock": 8,
+    "Categoria": "Electrónica",
+    "Proveedor": "DisplayTech"
+  },
+  {
+    "ProductoNombre": "Auriculares Bose",
+    "PrecioUSD": 350,
+    "Stock": 25,
+    "Categoria": "Accesorios",
+    "Proveedor": "AudioElite"
+  }
+]

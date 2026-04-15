@@ -50,6 +50,75 @@
             font-size: 0.95rem;
         }
 
+        /* HEADER */
+        .header {
+            margin-bottom: 30px;
+        }
+
+        /* PANEL SUPERIOR */
+        .top-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .panel-section {
+            background: #3a3a3a;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #4a4a4a;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            color: #d4af37;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-load, .btn-process {
+            padding: 14px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .btn-load {
+            background: #00bcd4;
+            color: #2a2a2a;
+        }
+
+        .btn-load:hover {
+            background: #00acc1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-process {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-process:hover {
+            background: #b85e04;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.3);
+        }
+
         /* TARJETAS DE INFORMACIÓN */
         .cards-section {
             display: grid;
@@ -467,6 +536,17 @@
             100% { transform: rotate(360deg); }
         }
 
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
         /* RESPONSIVE */
         @media (max-width: 768px) {
             h1 {
@@ -474,6 +554,14 @@
             }
 
             .cards-section {
+                grid-template-columns: 1fr;
+            }
+
+            .top-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -553,8 +641,37 @@
 <body>
     <div class="container">
         <!-- ENCABEZADO -->
-        <h1>📊 Dashboard de Datos</h1>
-        <p class="subtitle">Gestión profesional de información con filtros avanzados</p>
+        <div class="header">
+            <h1>🗂️ FucionDatos</h1>
+            <p class="subtitle">Gestión profesional de datos con carga múltiple</p>
+        </div>
+
+        <!-- PANEL SUPERIOR CON DOS SECCIONES -->
+        <div class="top-panel">
+            <!-- SECCIÓN 1: CARGA DE DATOS -->
+            <div class="panel-section">
+                <h2 class="panel-title">📥 Carga de Datos</h2>
+                <div class="buttons-grid">
+                    <button class="btn-load" onclick="cargarCSV()">📄 Cargar CSV</button>
+                    <button class="btn-load" onclick="cargarJSON()">🔤 Cargar JSON</button>
+                    <button class="btn-load" onclick="cargarXML()">📋 Cargar XML</button>
+                    <button class="btn-load" onclick="cargarTXT()">📝 Cargar TXT</button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: PROCESAMIENTO -->
+            <div class="panel-section">
+                <h2 class="panel-title">⚙️ Procesamiento</h2>
+                <div class="buttons-grid">
+                    <button class="btn-process" onclick="agruparDatos()">📦 Agrupar</button>
+                    <button class="btn-process" onclick="filtrarDatos()">🔍 Filtrar</button>
+                    <button class="btn-process" onclick="ordenarDatos()">📊 Ordenar</button>
+                    <button class="btn-process" onclick="detectarDuplicados()">⚠️ Detectar Duplicados</button>
+                    <button class="btn-process" onclick="limpiarDatos()">🗑️ Limpiar</button>
+                    <button class="btn-process" onclick="siguiente()">➡️ Siguiente</button>
+                </div>
+            </div>
+        </div>
 
         <!-- TARJETAS DE INFORMACIÓN -->
         <div class="cards-section">
@@ -639,6 +756,19 @@
         </div>
     </div>
 
+    <!-- INDICADOR DE CARGA -->
+    <div class="loading" id="loadingIndicator" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10000; background: rgba(42, 42, 42, 0.95); padding: 40px 60px; border-radius: 12px; border: 2px solid #00bcd4; text-align: center;">
+        <div class="spinner"></div>
+        <p id="loadingText" style="margin-top: 15px; color: #00bcd4; font-weight: 600;">Procesando archivo...</p>
+        <p id="loadingProgress" style="margin-top: 10px; color: #d4af37; font-size: 0.9rem;">Por favor espera...</p>
+    </div>
+
+    <!-- INPUTS OCULTOS PARA CARGA DE ARCHIVOS -->
+    <input type="file" id="inputCSV" accept=".csv" style="display: none;" onchange="procesarCSV(event)">
+    <input type="file" id="inputJSON" accept=".json" style="display: none;" onchange="procesarJSON(event)">
+    <input type="file" id="inputXML" accept=".xml" style="display: none;" onchange="procesarXML(event)">
+    <input type="file" id="inputTXT" accept=".txt" style="display: none;" onchange="procesarTXT(event)">
+
     <script>
         // VARIABLES GLOBALES
         let datos = [];
@@ -652,7 +782,7 @@
         // INICIALIZAR
         async function cargarDatos() {
             try {
-                const res = await fetch("https://localhost:7287/api/datos");
+                const res = await fetch("https://localhost:7217/api/datos");
                 if (!res.ok) throw new Error(`Error HTTP: ${res.status}`);
 
                 datos = await res.json();
@@ -667,16 +797,45 @@
             }
         }
 
-        // INICIALIZAR FILTROS
+        // INICIALIZAR FILTROS - Dinámico para cualquier estructura
         function inicializarFiltros() {
             const selectCategoria = document.getElementById('filtroCategoria');
             const selectFuente = document.getElementById('filtroFuente');
 
-            // Obtener categorías únicas
-            const categorias = [...new Set(datos.map(x => normalizarPropiedad(x, ['category', 'categoria', 'Category', 'Categoria'])).filter(x => x))];
+            // Buscar columnas que puedan ser categorías o fuentes (case-insensitive)
+            let columnaCategoria = null;
+            let columnaFuente = null;
 
-            // Obtener fuentes únicas
-            const fuentes = [...new Set(datos.map(x => normalizarPropiedad(x, columnasEspeciales)).filter(x => x))];
+            if (datos.length > 0) {
+                const primerObj = datos[0];
+                const columnas = Object.keys(primerObj);
+
+                // Buscar columna de categoría
+                for (let col of columnas) {
+                    if (col.toLowerCase().includes('categor') || col.toLowerCase().includes('type') || col.toLowerCase().includes('tipo')) {
+                        columnaCategoria = col;
+                        break;
+                    }
+                }
+
+                // Buscar columna de fuente
+                for (let col of columnas) {
+                    if (col.toLowerCase().includes('source') || col.toLowerCase().includes('fuente') || col.toLowerCase().includes('origen')) {
+                        columnaFuente = col;
+                        break;
+                    }
+                }
+            }
+
+            // Obtener valores únicos para categorías
+            const categorias = columnaCategoria 
+                ? [...new Set(datos.map(x => x[columnaCategoria]).filter(x => x))]
+                : [];
+
+            // Obtener valores únicos para fuentes
+            const fuentes = columnaFuente 
+                ? [...new Set(datos.map(x => x[columnaFuente]).filter(x => x))]
+                : [];
 
             // Llenar select de categorías
             selectCategoria.innerHTML = '<option value="">-- Todas --</option>';
@@ -702,7 +861,7 @@
             return null;
         }
 
-        // LLENAR TABLA
+        // LLENAR TABLA - Optimizada para cualquier estructura
         function llenarTabla(data) {
             const tabla = document.querySelector("#tabla");
             const thead = tabla.querySelector("thead");
@@ -725,31 +884,51 @@
             document.getElementById('tablaContainer').style.display = 'block';
 
             const columnas = Object.keys(data[0]);
+
+            // Crear encabezados
             let head = "<tr>";
-            columnas.forEach(c => head += `<th>${c}</th>`);
+            columnas.forEach(c => {
+                // No mostrar columnas internas
+                if (!c.startsWith('_')) {
+                    head += `<th>${c}</th>`;
+                }
+            });
             head += "</tr>";
             thead.innerHTML = head;
 
+            // Crear filas usando innerHTML eficiente
+            let filasHTML = '';
             data.forEach(item => {
                 let fila = "<tr>";
                 columnas.forEach(c => {
+                    // No mostrar columnas internas
+                    if (c.startsWith('_')) return;
+
                     let valor = item[c];
+                    // Convertir null/undefined a vacío
+                    if (valor === null || valor === undefined) valor = '';
+
                     // Aplicar badges a columnas de fuente
                     if (columnasEspeciales.some(col => col.toLowerCase() === c.toLowerCase())) {
                         fila += `<td>${crearBadge(valor)}</td>`;
                     } else {
-                        fila += `<td>${valor}</td>`;
+                        // Truncar valores muy largos
+                        const valorStr = valor.toString().length > 100 ? valor.toString().substring(0, 100) + '...' : valor;
+                        fila += `<td>${valorStr}</td>`;
                     }
                 });
                 fila += "</tr>";
-                tbody.innerHTML += fila;
+                filasHTML += fila;
             });
 
-            // Inicializar DataTables si no existe, si existe actualizar
+            tbody.innerHTML = filasHTML;
+
+            // Destruir DataTable anterior si existe
             if (tablaDataTable) {
                 tablaDataTable.destroy();
             }
 
+            // Inicializar DataTables con configuración optimizada
             tablaDataTable = $('#tabla').DataTable({
                 language: {
                     url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
@@ -757,7 +936,9 @@
                 responsive: true,
                 pageLength: 10,
                 lengthMenu: [10, 25, 50, 100],
-                order: []
+                order: [],
+                processing: true,
+                deferRender: true  // Renderización diferida para archivos grandes
             });
         }
 
@@ -817,13 +998,25 @@
             }
         }
 
-        // ACTUALIZAR RESUMEN
+        // ACTUALIZAR RESUMEN - Dinámico
         function actualizarResumen(data) {
             document.getElementById('total').innerText = datos.length;
 
-            const categorias = new Set(datos.map(x => normalizarPropiedad(x, ['category', 'categoria', 'Category', 'Categoria'])).filter(x => x));
-            document.getElementById('categorias').innerText = categorias.size;
+            // Encontrar dinámicamente columnas de categoría
+            let categorias = new Set();
+            if (datos.length > 0) {
+                const primerObj = datos[0];
+                const columnas = Object.keys(primerObj);
 
+                for (let col of columnas) {
+                    if (col.toLowerCase().includes('categor') || col.toLowerCase().includes('type') || col.toLowerCase().includes('tipo')) {
+                        categorias = new Set(datos.map(x => x[col]).filter(x => x));
+                        break;
+                    }
+                }
+            }
+
+            document.getElementById('categorias').innerText = categorias.size;
             document.getElementById('filtrados').innerText = data.length;
         }
 
@@ -960,6 +1153,370 @@
         // MOSTRAR MENSAJE DE ERROR
         function mostrarMensajeError(mensaje) {
             alert(mensaje);
+        }
+
+        // FUNCIONES DE CARGA DE DATOS
+        function cargarCSV() {
+            document.getElementById('inputCSV').click();
+        }
+
+        function cargarJSON() {
+            document.getElementById('inputJSON').click();
+        }
+
+        function cargarXML() {
+            document.getElementById('inputXML').click();
+        }
+
+        function cargarTXT() {
+            document.getElementById('inputTXT').click();
+        }
+
+        // PROCESAR CSV - Optimizado para archivos grandes
+        function procesarCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            mostrarCargando(true);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    // Procesar en siguiente ciclo para no bloquear la UI
+                    setTimeout(() => {
+                        const csv = e.target.result;
+                        const lineas = csv.trim().split('\n').filter(l => l.trim());
+
+                        if (lineas.length < 2) {
+                            alert('El archivo CSV debe contener al menos un encabezado y una fila de datos');
+                            mostrarCargando(false);
+                            return;
+                        }
+
+                        // Detectar delimitador (coma, punto y coma, tabulación)
+                        const firstLine = lineas[0];
+                        let delimiter = ',';
+                        if (!firstLine.includes(',') && firstLine.includes(';')) {
+                            delimiter = ';';
+                        } else if (!firstLine.includes(',') && firstLine.includes('\t')) {
+                            delimiter = '\t';
+                        }
+
+                        const headers = firstLine.split(delimiter).map(h => h.trim().replace(/^"|"$/g, ''));
+                        const datosCSV = [];
+
+                        // Procesar en chunks para no bloquear
+                        const procesarChunk = (inicio) => {
+                            const fin = Math.min(inicio + 1000, lineas.length);
+
+                            for (let i = inicio; i < fin; i++) {
+                                if (!lineas[i].trim()) continue;
+
+                                const valores = lineas[i].split(delimiter).map(v => v.trim().replace(/^"|"$/g, ''));
+                                const obj = {};
+                                headers.forEach((header, index) => {
+                                    obj[header] = valores[index] || '';
+                                });
+                                datosCSV.push(obj);
+                            }
+
+                            if (fin < lineas.length) {
+                                // Continuar con siguiente chunk
+                                setTimeout(() => procesarChunk(fin), 10);
+                            } else {
+                                // Finalizado
+                                finalizarCarga(datosCSV, 'CSV');
+                            }
+                        };
+
+                        procesarChunk(1);
+                    }, 50);
+                } catch (error) {
+                    alert('Error al procesar CSV: ' + error.message);
+                    mostrarCargando(false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Función auxiliar para finalizar carga
+        function finalizarCarga(datosArray, formato) {
+            if (datosArray.length === 0) {
+                alert(`No se encontraron datos válidos en el ${formato}`);
+                mostrarCargando(false);
+                return;
+            }
+
+            datos = datosArray;
+            datosFiltrados = [...datos];
+            inicializarFiltros();
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+            mostrarNotificacion(`✅ ${datosArray.length} registros cargados desde ${formato}`);
+            mostrarCargando(false);
+        }
+
+        // PROCESAR JSON - Optimizado
+        function procesarJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            mostrarCargando(true);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    setTimeout(() => {
+                        let datosJSON = JSON.parse(e.target.result);
+
+                        // Si es un objeto con un array adentro, extraerlo
+                        if (!Array.isArray(datosJSON)) {
+                            const keys = Object.keys(datosJSON);
+                            if (keys.length === 1 && Array.isArray(datosJSON[keys[0]])) {
+                                datosJSON = datosJSON[keys[0]];
+                            } else {
+                                alert('El archivo JSON debe contener un array de objetos o un objeto con un array');
+                                mostrarCargando(false);
+                                return;
+                            }
+                        }
+
+                        finalizarCarga(datosJSON, 'JSON');
+                    }, 50);
+                } catch (error) {
+                    alert('Error al procesar JSON: ' + error.message);
+                    mostrarCargando(false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // PROCESAR XML - Optimizado
+        function procesarXML(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            mostrarCargando(true);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    setTimeout(() => {
+                        const xmlStr = e.target.result;
+                        const parser = new DOMParser();
+                        const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
+
+                        if (xmlDoc.getElementsByTagName('parsererror').length > 0) {
+                            alert('Error al parsear XML');
+                            mostrarCargando(false);
+                            return;
+                        }
+
+                        const datosXML = [];
+
+                        // Buscar el nodo raíz que contiene los items
+                        let items = xmlDoc.documentElement.children;
+                        if (items.length === 0) {
+                            items = xmlDoc.documentElement;
+                        }
+
+                        // Procesar en chunks
+                        const procesarChunk = (inicio) => {
+                            const fin = Math.min(inicio + 1000, items.length);
+
+                            for (let i = inicio; i < fin; i++) {
+                                const obj = {};
+                                const item = items[i];
+
+                                // Obtener atributos
+                                for (let j = 0; j < item.attributes.length; j++) {
+                                    const attr = item.attributes[j];
+                                    obj[attr.name] = attr.value;
+                                }
+
+                                // Obtener elementos secundarios
+                                for (let j = 0; j < item.children.length; j++) {
+                                    const child = item.children[j];
+                                    obj[child.tagName] = child.textContent.trim();
+                                }
+
+                                // Si no hay hijos, usar el texto del elemento
+                                if (item.children.length === 0 && item.textContent.trim()) {
+                                    obj['value'] = item.textContent.trim();
+                                }
+
+                                if (Object.keys(obj).length > 0) {
+                                    datosXML.push(obj);
+                                }
+                            }
+
+                            if (fin < items.length) {
+                                setTimeout(() => procesarChunk(fin), 10);
+                            } else {
+                                finalizarCarga(datosXML, 'XML');
+                            }
+                        };
+
+                        procesarChunk(0);
+                    }, 50);
+                } catch (error) {
+                    alert('Error al procesar XML: ' + error.message);
+                    mostrarCargando(false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // PROCESAR TXT - Optimizado
+        function procesarTXT(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            mostrarCargando(true);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    setTimeout(() => {
+                        const txt = e.target.result;
+                        const lineas = txt.trim().split('\n').filter(l => l.trim());
+
+                        const datosTXT = lineas.map((linea, index) => ({
+                            'numero': index + 1,
+                            'contenido': linea.trim()
+                        }));
+
+                        finalizarCarga(datosTXT, 'TXT');
+                    }, 50);
+                } catch (error) {
+                    alert('Error al procesar TXT: ' + error.message);
+                    mostrarCargando(false);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // MOSTRAR/OCULTAR INDICADOR DE CARGA
+        function mostrarCargando(mostrar, mensaje = 'Procesando archivo...') {
+            const loadingDiv = document.getElementById('loadingIndicator');
+            const loadingText = document.getElementById('loadingText');
+            if (mostrar) {
+                loadingText.textContent = mensaje;
+                loadingDiv.style.display = 'block';
+            } else {
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        // FUNCIONES DE PROCESAMIENTO
+        function agruparDatos() {
+            if (datosFiltrados.length === 0) {
+                mostrarNotificacion("⚠️ No hay datos para agrupar");
+                return;
+            }
+
+            // Agrupar por la primera columna de texto que no sea interna
+            const columnaAgrupacion = Object.keys(datosFiltrados[0]).find(k => !k.startsWith('_')) || Object.keys(datosFiltrados[0])[0];
+            const grupos = {};
+
+            datosFiltrados.forEach(item => {
+                const clave = item[columnaAgrupacion];
+                if (!grupos[clave]) {
+                    grupos[clave] = [];
+                }
+                grupos[clave].push(item);
+            });
+
+            const datosAgrupados = [];
+            for (const clave in grupos) {
+                datosAgrupados.push({
+                    'Grupo': clave,
+                    'Cantidad': grupos[clave].length
+                });
+            }
+
+            datos = datosAgrupados;
+            datosFiltrados = [...datos];
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+            mostrarNotificacion(`📦 Datos agrupados por "${columnaAgrupacion}". Se encontraron ${Object.keys(grupos).length} grupos`);
+        }
+
+        function filtrarDatos() {
+            mostrarNotificacion("🔍 Abre el panel de filtros arriba para filtrar datos");
+        }
+
+        function ordenarDatos() {
+            mostrarNotificacion("📊 La tabla ya soporta ordenamiento. Haz click en los encabezados");
+        }
+
+        function detectarDuplicados() {
+            if (datosFiltrados.length === 0) {
+                mostrarNotificacion("⚠️ No hay datos para detectar duplicados");
+                return;
+            }
+
+            const registrosVistos = new Map();
+            const duplicados = [];
+
+            datosFiltrados.forEach((item, index) => {
+                const jsonStr = JSON.stringify(item);
+                if (registrosVistos.has(jsonStr)) {
+                    duplicados.push({
+                        ...item,
+                        '_duplicadoDe': registrosVistos.get(jsonStr),
+                        '_esDuplicado': true
+                    });
+                } else {
+                    registrosVistos.set(jsonStr, index);
+                }
+            });
+
+            if (duplicados.length === 0) {
+                mostrarNotificacion("✅ No se encontraron duplicados en los datos");
+                return;
+            }
+
+            // Mostrar duplicados en la tabla
+            datos = duplicados;
+            datosFiltrados = [...datos];
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+            mostrarNotificacion(`⚠️ Se encontraron ${duplicados.length} registros duplicados`);
+        }
+
+        function limpiarDatos() {
+            datosFiltrados = [];
+            datos = [];
+            document.getElementById('filtroCategoria').innerHTML = '<option value="">-- Todas --</option>';
+            document.getElementById('filtroFuente').innerHTML = '<option value="">-- Todas --</option>';
+            llenarTabla(datosFiltrados);
+            actualizarResumen(datosFiltrados);
+            mostrarNotificacion("🗑️ Datos limpiados");
+        }
+
+        function siguiente() {
+            mostrarNotificacion("➡️ Usa los filtros y visualizaciones para navegar los datos");
+        }
+
+        function mostrarNotificacion(mensaje) {
+            // Mostrar notificación simple (puede mejorarse)
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #00bcd4;
+                color: #2a2a2a;
+                padding: 15px 25px;
+                border-radius: 8px;
+                font-weight: 600;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+            `;
+            notif.textContent = mensaje;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
         }
 
         // CARGAR DATOS AL INICIAR

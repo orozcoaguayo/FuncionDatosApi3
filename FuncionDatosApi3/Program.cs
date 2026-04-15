@@ -23,15 +23,22 @@ var app = builder.Build();
 // Configuración del pipeline
 if (app.Environment.IsDevelopment())
 {
+    // Swagger solo en /swagger/index.html
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
 
+// IMPORTANTE: Habilitar archivos estáticos (wwwroot)
+app.UseStaticFiles();
+
 app.UseAuthorization();
 
-// IMPORTANTE: habilita los controladores
+// IMPORTANTE: Mapear controladores
 app.MapControllers();
+
+// IMPORTANTE: Servir index.html como página por defecto
+app.MapFallbackToFile("index.html");
 
 app.Run();
